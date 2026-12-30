@@ -224,7 +224,7 @@ function UnitLoad({ label, mw }) {
 
 const STATES = {
   connecting: { label: 'Connecting', dot: 'bg-muted-foreground/40' },
-  live: { label: 'Live', dot: 'bg-foreground', ping: true },
+  live: { label: 'Live', dot: 'bg-green-600 dark:bg-green-400', text: 'text-green-700 dark:text-green-400', ping: true },
   late: { label: 'Delayed', dot: 'bg-attention', text: 'text-attention' },
   stale: { label: 'Stale', dot: 'bg-attention', text: 'text-attention' },
   offline: { label: 'No feed', dot: 'bg-attention', text: 'text-attention' },
@@ -235,7 +235,7 @@ function LiveState({ state }) {
   return (
     <div className={cn('flex items-center gap-2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground', s.text)} role="status">
       <span className="relative flex h-2 w-2">
-        {s.ping && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-foreground/60" />}
+        {s.ping && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500/60" />}
         <span className={cn('relative inline-flex h-2 w-2 rounded-full', s.dot)} />
       </span>
       {s.label}
