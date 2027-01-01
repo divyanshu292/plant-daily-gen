@@ -160,7 +160,7 @@ export function DataScreen({ arg, health, navigate, backTo, onDataChanged }) {
           <section id="month-days" className="space-y-2">
             <SectionTitle
               title={`Days · ${monthLabel(month, 'short')}`}
-              hint={`Coal, oil, DM water, backing down (BD), outage and H₂ are Unit 1 + Unit 2. Outage is forced plus planned. Select a row to ${canEdit ? 'edit' : 'see the day'}.`}
+              hint={`Oil, DM water, backing down (BD), outage and H₂ are Unit 1 + Unit 2. Outage is forced plus planned. Select a row to ${canEdit ? 'edit' : 'see the day'}.`}
             />
             <MonthTable month={month} byDate={byDate} today={today} selected={day} onPick={pick} />
           </section>

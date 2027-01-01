@@ -32,6 +32,16 @@ export function navFor({ canEdit, isSuperAdmin }) {
 
 export const STATION = 'Tenughat · 2 × 210 MW';
 
+/** The station's full name, on two lines so it fits a phone and leaves room for the nav. */
+function StationName({ className }) {
+  return (
+    <span className={cn('whitespace-nowrap text-[10px] font-semibold leading-[14px] tracking-wide text-blue-900 dark:text-blue-500', className)}>
+      <span className="block">TENUGHAT THERMAL POWER STATION,</span>
+      <span className="block">LALPANIA (2x210MW)</span>
+    </span>
+  );
+}
+
 function linkProps(screen, onNavigate) {
   return {
     href: `#/${screen}`,
@@ -90,13 +100,18 @@ export function AppHeader({ items, screen, onNavigate, uploading, pendingReview 
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-[1.8]">
       <div className="pad-x-safe mx-auto flex h-12 max-w-[1280px] items-center gap-3 md:h-14">
         <a {...linkProps('home', onNavigate)} className="flex min-w-0 items-baseline gap-2.5" aria-label="TTPS home">
-          <span className="text-[15px] font-semibold tracking-tight md:text-sm">TTPS</span>
-          <span className="truncate text-[10px] font-medium uppercase tracking-widest text-muted-foreground md:hidden">
-            {screen === 'home' ? STATION : current?.label}
+          {/* Phones: the full name on Home, "TTPS" and the tab's name elsewhere. Between md and lg the nav leaves room for "TTPS" only. */}
+          <span className={cn('text-[15px] font-semibold tracking-tight md:text-sm lg:hidden', screen === 'home' && 'hidden md:inline')}>
+            TTPS
           </span>
-          <span className="hidden text-[10px] font-medium uppercase tracking-widest text-muted-foreground lg:inline">
-            {STATION}
-          </span>
+          {screen === 'home' ? (
+            <StationName className="md:hidden" />
+          ) : (
+            <span className="truncate text-[10px] font-medium uppercase tracking-widest text-muted-foreground md:hidden">
+              {current?.label}
+            </span>
+          )}
+          <StationName className="hidden lg:block" />
         </a>
 
         <nav className="hidden min-w-0 flex-1 pl-4 md:flex" aria-label="Main">
