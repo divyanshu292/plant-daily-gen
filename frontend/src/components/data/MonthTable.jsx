@@ -11,7 +11,9 @@ const COLUMNS = [
   { key: 'u1Gen', group: 'Generation', label: 'U1', short: 'U1', unit: 'MU', get: (e) => e.u1Gen, dp: 2 },
   { key: 'u2Gen', group: 'Generation', label: 'U2', short: 'U2', unit: 'MU', get: (e) => e.u2Gen, dp: 2 },
   { key: 'gen', group: 'Generation', label: 'Stn', short: 'Stn', unit: 'MU', get: (e) => add(e.u1Gen, e.u2Gen), dp: 2, strong: true },
-  { key: 'coal', label: 'Coal', short: 'Coal', unit: 'MT', get: (e) => add(e.u1Coal, e.u2Coal), dp: 2 },
+  { key: 'u1Coal', group: 'Coal', label: 'U1', short: 'U1', unit: 'MT', get: (e) => e.u1Coal, dp: 2 },
+  { key: 'u2Coal', group: 'Coal', label: 'U2', short: 'U2', unit: 'MT', get: (e) => e.u2Coal, dp: 2 },
+  { key: 'coal', group: 'Coal', label: 'Stn', short: 'Stn', unit: 'MT', get: (e) => add(e.u1Coal, e.u2Coal), dp: 2, strong: true },
   { key: 'oil', label: 'Oil', short: 'Oil', unit: 'KL', get: (e) => add(e.u1Oil, e.u2Oil), dp: 2 },
   { key: 'apc', label: 'Aux power', short: 'Aux', unit: 'MU', get: (e) => e.apc, dp: 3 },
   { key: 'dm', label: 'DM water', short: 'DM', unit: 'm³', get: (e) => add(e.u1Dm, e.u2Dm), dp: 0 },
@@ -21,12 +23,20 @@ const COLUMNS = [
   { key: 'outage', label: 'Outage', short: 'Outage', unit: 'h:mm', get: (e) => add(e.u1Fo, e.u2Fo, e.u1Po, e.u2Po), hours: true },
   { key: 'h2', label: 'H₂', short: 'H₂', unit: 'cyl.', get: (e) => add(e.u1H2, e.u2H2), dp: 0 },
 ];
+// Columns with a `group` come first and sit under a shared heading on wide screens.
+const GROUPED = COLUMNS.filter((c) => c.group);
+const SINGLE = COLUMNS.filter((c) => !c.group);
+const GROUPS = [...new Set(GROUPED.map((c) => c.group))].map((name) => {
+  const cols = GROUPED.filter((c) => c.group === name);
+  return { name, unit: cols[0].unit, span: cols.length };
+});
 const BY_KEY = Object.fromEntries(COLUMNS.map((c) => [c.key, c]));
 
 // Phones show one group of columns at a time, so every figure fits without sideways scrolling.
 const VIEWS = [
   { value: 'gen', label: 'Generation', cols: ['u1Gen', 'u2Gen', 'gen'] },
-  { value: 'fuel', label: 'Fuel', cols: ['coal', 'oil', 'coalReceipt', 'oilReceipt'] },
+  { value: 'coal', label: 'Coal', cols: ['u1Coal', 'u2Coal', 'coal'] },
+  { value: 'oil', label: 'Oil & receipts', cols: ['oil', 'coalReceipt', 'oilReceipt'] },
   { value: 'other', label: 'Aux & outage', cols: ['apc', 'dm', 'bd', 'outage', 'h2'] },
 ];
 
@@ -45,7 +55,7 @@ function CompactTable({ days, byDate, today, selected, onPick, totals }) {
       <thead>
         <tr>
           <th colSpan={span} className="sticky top-[var(--sticky-top,3.5rem)] z-20 bg-background py-2 font-normal">
-            <Segmented options={VIEWS} value={view} onChange={setView} aria-label="Columns" className="md:max-w-md" />
+            <Segmented options={VIEWS} value={view} onChange={setView} aria-label="Columns" className="md:max-w-md [&>button]:flex-auto [&>button]:px-1 max-[389px]:[&>button]:text-xs" />
           </th>
         </tr>
         <tr>
@@ -59,7 +69,7 @@ function CompactTable({ days, byDate, today, selected, onPick, totals }) {
             <th
               key={c.key}
               scope="col"
-              title={c.label}
+              title={c.group ? `${c.group} ${c.label}` : c.label}
               className="sticky top-[calc(var(--sticky-top,3.5rem)_+_59px)] z-20 border-b border-border bg-background pb-2 pl-1.5 pt-1 min-[380px]:pl-2 text-right align-bottom font-normal leading-tight"
             >
               <div className="text-xs font-medium text-foreground">{c.short}</div>
@@ -142,10 +152,10 @@ function CompactTable({ days, byDate, today, selected, onPick, totals }) {
 
 /** Wide screens: every column. Scrolls sideways inside its box if the window is narrow. */
 function FullTable({ days, byDate, today, selected, onPick, totals }) {
-  const th = 'px-3 text-right text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap';
+  const th = 'px-2 text-right text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap';
   return (
     <div className="scroll-thin overflow-x-auto">
-      <table className="w-full min-w-[960px] border-separate border-spacing-0 text-sm">
+      <table className="w-full min-w-[1120px] border-separate border-spacing-0 text-sm">
         <thead>
           <tr>
             <th
@@ -154,18 +164,20 @@ function FullTable({ days, byDate, today, selected, onPick, totals }) {
             >
               Date
             </th>
-            <th colSpan={3} className={cn(th, 'pb-0 pt-2 text-center text-foreground')}>
-              Generation <span className="normal-case tracking-normal text-muted-foreground">MU</span>
-            </th>
-            {COLUMNS.slice(3).map((c) => (
+            {GROUPS.map((g) => (
+              <th key={g.name} colSpan={g.span} className={cn(th, 'pb-0 pt-2 text-center text-foreground')}>
+                {g.name} <span className="normal-case tracking-normal text-muted-foreground">{g.unit}</span>
+              </th>
+            ))}
+            {SINGLE.map((c) => (
               <th key={c.key} rowSpan={2} className={cn(th, 'border-b border-border py-2 align-bottom')}>
-                <div className="text-foreground">{c.label}</div>
+                <div className="whitespace-normal text-foreground">{c.label}</div>
                 <div className="normal-case tracking-normal">{c.unit}</div>
               </th>
             ))}
           </tr>
           <tr>
-            {COLUMNS.slice(0, 3).map((c) => (
+            {GROUPED.map((c) => (
               <th key={c.key} className={cn(th, 'border-b border-border pb-2 pt-1')}>
                 {c.label}
               </th>
@@ -202,7 +214,7 @@ function FullTable({ days, byDate, today, selected, onPick, totals }) {
                         key={c.key}
                         className={cn(
                           cell,
-                          'whitespace-nowrap px-3 py-2 text-right tabular',
+                          'whitespace-nowrap px-2 py-2 text-right tabular',
                           c.strong ? 'font-medium' : 'text-foreground/80',
                           v == null && 'font-normal text-muted-foreground/50'
                         )}
@@ -212,7 +224,7 @@ function FullTable({ days, byDate, today, selected, onPick, totals }) {
                     );
                   })
                 ) : (
-                  <td colSpan={COLUMNS.length} className={cn(cell, 'px-3 py-2 text-attention')}>
+                  <td colSpan={COLUMNS.length} className={cn(cell, 'px-2 py-2 text-attention')}>
                     No data. Select to enter values.
                   </td>
                 )}
@@ -229,7 +241,7 @@ function FullTable({ days, byDate, today, selected, onPick, totals }) {
               Month total
             </th>
             {COLUMNS.map((c) => (
-              <td key={c.key} className="whitespace-nowrap px-3 py-3 text-right font-semibold tabular">
+              <td key={c.key} className="whitespace-nowrap px-2 py-3 text-right font-semibold tabular">
                 {fmt(c, totals[c.key])}
               </td>
             ))}

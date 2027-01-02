@@ -16,9 +16,10 @@ const HINTS = {
   dmPct: 'DM water make-up against steam raised. Rising points to steam or water leaks, passing drains and vents, or extra blowdown.',
 };
 
+/** Colour of the arrow and its figure: whether the move is good or bad, not its direction (coal going up is worse). */
 const STATUS_TEXT = {
-  worse: 'text-attention',
-  better: 'text-foreground',
+  worse: 'text-red-700 dark:text-red-500',
+  better: 'text-green-700 dark:text-green-400',
   steady: 'text-muted-foreground',
 };
 

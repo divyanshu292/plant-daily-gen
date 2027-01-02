@@ -4,6 +4,7 @@ import { apiFetch } from '@/lib/api';
 import { MicroLabel } from '@/components/common/Text';
 import { TodayLoad, clockOf, hhmm } from '@/components/home/TodayLoad';
 import { LOAD_SERIES, SeriesSwatch } from '@/components/home/charts';
+import { UNIT_TEXT } from '@/components/home/UnitText';
 import { fmtNum } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -148,8 +149,8 @@ export function LivePanel({ askingRate = null }) {
       </div>
 
       <div className={cn('grid grid-cols-2 gap-x-6 transition-opacity', dim && 'opacity-50')}>
-        <UnitLoad label="Unit 1" mw={u1} />
-        <UnitLoad label="Unit 2" mw={u2} />
+        <UnitLoad unit={1} mw={u1} />
+        <UnitLoad unit={2} mw={u2} />
       </div>
 
       {/* While the curve below is scrubbed, this line reads it out. */}
@@ -185,9 +186,9 @@ function ScrubReadout({ scrub }) {
           <SeriesSwatch series={TOTAL} className="mr-1" />
           <span className="font-medium text-foreground">{p.stn != null ? `${fmtNum(p.stn, 1)} MW` : '—'}</span>
           {' · '}
-          <SeriesSwatch series={U1} className="mr-1" />U1 {fmtNum(p.u1, 1)}
+          <SeriesSwatch series={U1} className="mr-1" /><span className={UNIT_TEXT[1]}>U1 {fmtNum(p.u1, 1)}</span>
           {' · '}
-          <SeriesSwatch series={U2} className="mr-1" />U2 {fmtNum(p.u2, 1)}
+          <SeriesSwatch series={U2} className="mr-1" /><span className={UNIT_TEXT[2]}>U2 {fmtNum(p.u2, 1)}</span>
         </span>
       ) : (
         <span>no reading</span>
@@ -196,16 +197,17 @@ function ScrubReadout({ scrub }) {
   );
 }
 
-function UnitLoad({ label, mw }) {
+function UnitLoad({ unit, mw }) {
+  const label = `Unit ${unit}`;
   const share = mw != null ? Math.max(0, Math.min(1, mw / UNIT_MW)) : 0;
   return (
     <div className="min-w-0">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs text-muted-foreground">{label}</span>
+        <span className={cn('text-xs font-medium', UNIT_TEXT[unit])}>{label}</span>
         <span className="text-[11px] text-muted-foreground tabular">{mw != null ? `${fmtNum(share * 100, 0)} %` : ''}</span>
       </div>
       <div className="mt-0.5 flex items-baseline gap-1">
-        <span className="text-xl font-semibold tracking-tight tabular">{mw != null ? fmtNum(mw, 1) : '—'}</span>
+        <span className={cn('text-xl font-semibold tracking-tight tabular', UNIT_TEXT[unit])}>{mw != null ? fmtNum(mw, 1) : '—'}</span>
         <span className="text-xs text-muted-foreground">MW</span>
       </div>
       <div
@@ -216,7 +218,7 @@ function UnitLoad({ label, mw }) {
         aria-valuemax={UNIT_MW}
         aria-valuenow={mw ?? undefined}
       >
-        <div className="h-full rounded-full bg-foreground transition-[width] duration-700" style={{ width: `${share * 100}%` }} />
+        <div className={cn('h-full rounded-full transition-[width] duration-700', LOAD_SERIES[unit].swatch)} style={{ width: `${share * 100}%` }} />
       </div>
     </div>
   );

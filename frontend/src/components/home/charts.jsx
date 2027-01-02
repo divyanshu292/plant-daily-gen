@@ -231,8 +231,8 @@ function nearestReading(points, min) {
  */
 export const LOAD_SERIES = [
   { key: 'stn', label: 'Total', stroke: 'stroke-foreground', fill: 'fill-foreground', swatch: 'bg-foreground', width: 2, dot: 4, wash: true },
-  { key: 'u1', label: 'Unit 1', stroke: 'stroke-unit-1', fill: 'fill-unit-1', swatch: 'bg-unit-1', width: 1.5, dot: 3.5 },
-  { key: 'u2', label: 'Unit 2', stroke: 'stroke-unit-2', fill: 'fill-unit-2', swatch: 'bg-unit-2', width: 1.5, dot: 3.5 },
+  { key: 'u1', label: 'Unit 1', stroke: 'stroke-unit-1', fill: 'fill-unit-1', swatch: 'bg-unit-1', text: 'text-unit-1', width: 1.5, dot: 3.5 },
+  { key: 'u2', label: 'Unit 2', stroke: 'stroke-unit-2', fill: 'fill-unit-2', swatch: 'bg-unit-2', text: 'text-unit-2', width: 1.5, dot: 3.5 },
 ];
 
 /** Short line in a series' colour, for legends and readouts. */
@@ -247,7 +247,7 @@ export function LoadLegend({ className }) {
       {LOAD_SERIES.map((s) => (
         <li key={s.key} className="flex items-center gap-1">
           <SeriesSwatch series={s} />
-          {s.label}
+          <span className={s.text}>{s.label}</span>
         </li>
       ))}
     </ul>

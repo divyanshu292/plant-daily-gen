@@ -1,5 +1,6 @@
 import { CaretRightIcon, CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from '@phosphor-icons/react';
 import { MicroLabel } from '@/components/common/Text';
+import { UnitText } from '@/components/home/UnitText';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
@@ -47,9 +48,9 @@ function WatchItem({ item, to, navigate }) {
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium leading-snug">
           <span className="sr-only">{level.label}: </span>
-          {item.title}
+          <UnitText>{item.title}</UnitText>
         </span>
-        {item.detail && <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{item.detail}</span>}
+        {item.detail && <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground"><UnitText>{item.detail}</UnitText></span>}
       </span>
       {to && <CaretRightIcon weight="bold" className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
     </>

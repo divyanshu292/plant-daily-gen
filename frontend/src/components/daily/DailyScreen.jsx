@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 
 function stockCaption(stock) {
   if (!stock) return 'No stock figure on record yet.';
-  if (stock.source === 'report') return `As printed on the page for ${fmtDate(stock.asOf, 'short')}.`;
+  if (stock.source === 'report') return `From the Daily Report page, ${fmtDate(stock.asOf, 'short')}.`;
   return `Worked out from the ${fmtDate(stock.asOf, 'medium')} figure, plus receipts, minus consumption.`;
 }
 
@@ -154,13 +154,13 @@ export function DailyScreen({ arg, health, navigate }) {
                 label="Generation"
                 value={p.hasData ? fmtNum(genDay, 2) : '—'}
                 unit="MU"
-                caption={p.hasData ? `Station, Unit 1 + Unit 2, on ${fmtDate(date, 'short')}` : 'No data for the day'}
+                caption={p.hasData ? `Station Generation on ${fmtDate(date, 'short')}` : 'No data for the day'}
               />
               <StatTile
                 label="PLF"
                 value={p.hasData ? fmtNum(plfDay, 2) : '—'}
                 unit="%"
-                caption={p.hasData ? 'Station plant load factor for the day' : 'No data for the day'}
+                caption={p.hasData ? 'Station PLF for the day' : 'No data for the day'}
               />
               <StatTile
                 label="Coal stock"

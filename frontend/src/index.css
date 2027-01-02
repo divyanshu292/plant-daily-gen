@@ -27,9 +27,9 @@
     /* The one accent: things that need a person's attention (failed checks, missing days). */
     --attention: 28 92% 36%;
     --attention-foreground: 0 0% 100%;
-    /* Series colours for the two units on charts (blue #2a78d6, aqua #189e6e; CVD-checked, >= 3:1). */
-    --unit-1: 213 68% 50%;
-    --unit-2: 159 74% 36%;
+    /* Series colours for the two units on charts (Unit 1 dark orange, Unit 2 green; dark enough for small text, lighter in dark mode). */
+    --unit-1: 24 95% 37%;
+    --unit-2: 142 72% 29%;
   }
 
   .dark {
@@ -54,8 +54,8 @@
     --ring: 0 0% 100%;
     --attention: 38 92% 58%;
     --attention-foreground: 0 0% 0%;
-    --unit-1: 213 77% 56%;
-    --unit-2: 159 73% 36%;
+    --unit-1: 24 95% 53%;
+    --unit-2: 142 71% 45%;
   }
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { LightningSlashIcon, WarningIcon } from '@phosphor-icons/react';
 import { api } from '@/lib/api';
 import { DayCurve, LoadLegend } from '@/components/home/charts';
+import { UnitText } from '@/components/home/UnitText';
 import { fmtNum } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -271,7 +272,7 @@ function UnitEvents({ day, points }) {
             <LightningSlashIcon weight="bold" className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           )}
           <span className="min-w-0 tabular">
-            <span className={cn(r.attention && 'font-medium')}>{r.text}</span>
+            <span className={cn(r.attention && 'font-medium')}><UnitText>{r.text}</UnitText></span>
             {r.detail && <span className="text-muted-foreground"> · {r.detail}</span>}
           </span>
         </li>
